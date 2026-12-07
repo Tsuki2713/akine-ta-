@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090a18">
+<title>ACADEMY AKINATOR</title>
+
+<style>
+:root{
+ --bg:#090a18;
+ --panel:#17182e;
+ --purple:#9875ff;
+ --purple2:#704ce5;
+ --text:#f5f3ff;
+ --muted:#aaa7c3;
+ --border:#393451;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ padding:18px;
+ background:
+ radial-gradient(ellipse at 15% 5%,#38215f 0,transparent 45%),
+ radial-gradient(ellipse at 90% 90%,#25215b 0,transparent 40%),
+ var(--bg);
+ color:var(--text);
+ font-family:Arial,"Noto Sans JP",sans-serif;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+}
+.app{width:100%;max-width:760px}
+header{text-align:center;margin-bottom:25px}
+.logo{
+ font-size:11px;
+ letter-spacing:6px;
+ color:#b7a1ff;
+ font-weight:bold;
+}
+h1{
+ font-size:clamp(27px,6vw,43px);
+ margin:12px 0 8px;
+ letter-spacing:2px;
+}
+.subtitle{color:var(--muted);font-size:13px}
+.card{
+ background:rgba(23,24,46,.96);
+ border:1px solid var(--border);
+ border-radius:22px;
+ padding:28px;
+ box-shadow:0 25px 90px #0008;
+ backdrop-filter:blur(15px);
+}
+.hidden{display:none!important}
+.eyebrow{
+ color:#b59cff;
+ font-size:11px;
+ letter-spacing:3px;
+ font-weight:bold;
+}
+h2{font-size:23px;margin:15px 0}
+p{line-height:1.8}
+.muted{color:var(--muted);font-size:13px}
+button{
+ border:0;
+ border-radius:12px;
+ padding:15px;
+ color:white;
+ font-weight:bold;
+ font-size:14px;
+ cursor:pointer;
+ transition:.2s;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible{outline:3px solid #c4afff;outline-offset:3px}
+.primary{
+ background:linear-gradient(110deg,#704ce5,#a17aff);
+ width:100%;
+}
+.secondary{
+ background:#292741;
+ border:1px solid #474164;
+}
+.choice{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:#25233e;
+ border:1px solid #514673;
+ padding:20px;
+ margin-top:12px;
+}
+.choice strong{display:block;font-size:18px;margin-bottom:5px}
+.choice span{font-size:11px;color:#b6b0d0}
+.track{
+ height:4px;
+ background:#302c49;
+ border-radius:10px;
+ margin:10px 0 20px;
+}
+.bar{
+ height:100%;
+ width:0;
+ background:linear-gradient(90deg,#704bdf,#c0a5ff);
+ border-radius:10px;
+ transition:.3s;
+}
+.progress-info{
+ display:flex;
+ justify-content:space-between;
+ font-size:11px;
+ color:var(--muted);
+}
+.question-area{text-align:center;padding:25px 0}
+.question-number{
+ font-size:11px;
+ color:#b49aff;
+ letter-spacing:3px;
+}
+.question{
+ font-size:clamp(20px,4vw,28px);
+ line-height:1.7;
+ font-weight:bold;
+ margin:22px 0;
+}
+.answers{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.answer{
+ background:#282541;
+ border:1px solid #514673;
+ min-height:58px;
+}
+.answer.yes{
+ background:linear-gradient(110deg,#704bdf,#9970f4);
+ border:0;
+}
+.answer.unknown{
+ background:#1c1b30;
+ color:#b9b5cc;
+}
+.actions{
+ display:flex;
+ gap:10px;
+ margin-top:20px;
+ flex-wrap:wrap;
+}
+.actions button{flex:1;font-size:12px;min-width:90px}
+.note{
+ border-left:3px solid var(--purple);
+ background:#211f38;
+ padding:13px;
+ font-size:12px;
+ color:#c1bdd5;
+ line-height:1.8;
+ margin-top:20px;
+}
+.status{
+ padding:14px;
+ border-radius:12px;
+ background:#211f38;
+ color:#c1bdd5;
+ font-size:12px;
+ line-height:1.8;
+ margin-top:15px;
+}
+.spinner{
+ display:inline-block;
+ width:13px;
+ height:13px;
+ border:2px solid #62518d;
+ border-top-color:#c5aaff;
+ border-radius:50%;
+ animation:spin .7s linear infinite;
+ vertical-align:middle;
+ margin-right:8px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-first{
+ position:relative;
+ overflow:hidden;
+ padding:23px;
+ border-radius:17px;
+ border:1px solid #9272f5;
+ background:linear-gradient(135deg,#302453,#211d3d);
+ margin:20px 0;
+}
+.result-first:before{
+ content:"";
+ position:absolute;
+ width:180px;height:180px;
+ border-radius:50%;
+ background:#9c79ff18;
+ right:-65px;top:-80px;
+}
+.first-label{
+ color:#d3c1ff;
+ font-size:11px;
+ letter-spacing:3px;
+ font-weight:bold;
+}
+.first-name{
+ font-size:clamp(23px,5vw,32px);
+ font-weight:bold;
+ line-height:1.5;
+ margin:12px 0;
+ position:relative;
+}
+.first-info{
+ color:#c5bedf;
+ font-size:13px;
+ line-height:1.9;
+ position:relative;
+}
+.match-meter{
+ height:7px;
+ background:#17152b;
+ border-radius:20px;
+ overflow:hidden;
+ margin:15px 0 7px;
+}
+.match-fill{
+ height:100%;
+ background:linear-gradient(90deg,#7652e9,#c7aaff);
+ border-radius:20px;
+}
+.match-label{
+ font-size:12px;
+ color:#d9ccff;
+}
+.candidate{
+ padding:16px;
+ background:#211f38;
+ border:1px solid #393451;
+ border-radius:12px;
+ margin:10px 0;
+}
+.candidate strong{font-size:15px}
+.candidate small{
+ display:block;
+ color:var(--muted);
+ margin-top:7px;
+ line-height:1.7;
+}
+.rank{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-width:28px;
+ height:28px;
+ border-radius:8px;
+ background:#39305c;
+ color:#d0bfff;
+ font-size:12px;
+ font-weight:bold;
+ margin-right:8px;
+}
+footer{
+ text-align:center;
+ margin-top:20px;
+ color:#77738f;
+ font-size:11px;
+ line-height:1.8;
+}
+@media(max-width:480px){
+ body{padding:12px}
+ .card{padding:19px}
+ .answers{gap:8px}
+ .answer{padding:12px;font-size:13px}
+ .question{font-size:20px}
+ .actions{gap:7px}
+}
+</style>
+</head>
+
+<body>
+<main class="app">
+
+<header>
+ <div class="logo">ARTIFICIAL INTELLIGENCE SYSTEM</div>
+ <h1>ACADEMY AKINATOR</h1>
+ <div class="subtitle">Think of a school. Let the system find it.</div>
+</header>
+
+<section class="card" id="home">
+ <div class="eyebrow">WELCOME</div>
+ <h2>あなたの思い浮かべた学校を当てよう。</h2>
+ <p class="muted">
+  全国の大学・高校を対象に、回答を分析して学校を推理します。
+ </p>
+
+ <div class="status" id="databaseStatus">
+  <span class="spinner"></span>
+  システムを起動しています...
+ </div>
+
+ <div style="display:grid;gap:12px;margin-top:20px">
+  <button class="choice" id="universityButton" onclick="begin('大学')" disabled>
+   <strong>🎓 大学を当てる</strong>
+   <span>UNIVERSITY MODE</span>
+  </button>
+  <button class="choice" id="highschoolButton" onclick="begin('高校')" disabled>
+   <strong>🏫 高校を当てる</strong>
+   <span>HIGH SCHOOL MODE</span>
+  </button>
+ </div>
+
+ <div class="note">
+  <b>DATABASE INFORMATION</b><br>
+  学校名・所在地・設置区分を使用します。廃止済みの学校は原則として除外します。
+ </div>
+
+ <div class="note">
+  <b>DATA SOURCE</b><br>
+  文部科学省の学校コードをもとにした外部データAPIを利用します。文部科学省公式APIではありません。
+ </div>
+
+ <div style="margin-top:20px">
+  <button class="secondary" style="width:100%" onclick="reloadDatabase()">
+   データを再取得する
+  </button>
+ </div>
+</section>
+
+<section class="card hidden" id="loading">
+ <div class="eyebrow">INITIALIZING SYSTEM</div>
+ <h2>学校データを読み込んでいます。</h2>
+ <div class="status" id="loadingText">
+  <span class="spinner"></span>データを取得中...
+ </div>
+ <div class="track"><div class="bar" id="loadingBar"></div></div>
+ <p class="muted">初回は全国のデータを取得するため、少し時間がかかる場合があります。</p>
+</section>
+
+<section class="card hidden" id="game">
+ <div class="eyebrow" id="mode"></div>
+
+ <div class="progress-info">
+  <span id="qcount">QUESTION 01</span>
+  <span id="remaining">候補 0校</span>
+ </div>
+
+ <div class="track"><div class="bar" id="bar"></div></div>
+
+ <div class="question-area">
+  <div class="question-number">SYSTEM QUESTION</div>
+  <div class="question" id="question"></div>
+ </div>
+
+ <div class="answers">
+  <button class="answer yes" onclick="respond('yes')">はい</button>
+  <button class="answer" onclick="respond('no')">いいえ</button>
+  <button class="answer" onclick="respond('maybe')">たぶんそう</button>
+  <button class="answer unknown" onclick="respond('unknown')">わからない</button>
+ </div>
+
+ <div class="actions">
+  <button class="secondary" onclick="undo()">← 1つ戻る</button>
+  <button class="secondary" onclick="finishGame()">結果を見る</button>
+  <button class="secondary" onclick="showHome()">終了</button>
+ </div>
+</section>
+
+<section class="card hidden" id="result">
+ <div class="eyebrow">ANALYSIS COMPLETE</div>
+ <h2 id="resultHeading">推理結果</h2>
+ <p class="muted" id="resultDescription"></p>
+ <div id="resultList"></div>
+
+ <div class="note">
+  一致度は、あなたの回答と学校データの特徴を比較した相対的なスコアです。
+  実際の正解確率を保証するものではありません。
+ </div>
+
+ <div class="actions">
+  <button class="primary" onclick="restart()">もう一度遊ぶ</button>
+  <button class="secondary" onclick="showHome()">タイトルへ</button>
+ </div>
+</section>
+
+<footer>
+ ACADEMY AKINATOR<br>
+ SCHOOL GUESSING SYSTEM<br>
+ DATA BASED ON MEXT SCHOOL CODES
+</footer>
+</main>
+
+<script>
+"use strict";
+
+/* =====================================
+   DATABASE
+===================================== */
+
+const API="https://api.shirugear.com/school/v1";
+const CACHE_KEY="academy_akinator_database_v5";
+const CACHE_TIME=24*60*60*1000;
+
+const PREFECTURES=[
+["01","北海道"],["02","青森県"],["03","岩手県"],["04","宮城県"],
+["05","秋田県"],["06","山形県"],["07","福島県"],["08","茨城県"],
+["09","栃木県"],["10","群馬県"],["11","埼玉県"],["12","千葉県"],
+["13","東京都"],["14","神奈川県"],["15","新潟県"],["16","富山県"],
+["17","石川県"],["18","福井県"],["19","山梨県"],["20","長野県"],
+["21","岐阜県"],["22","静岡県"],["23","愛知県"],["24","三重県"],
+["25","滋賀県"],["26","京都府"],["27","大阪府"],["28","兵庫県"],
+["29","奈良県"],["30","和歌山県"],["31","鳥取県"],["32","島根県"],
+["33","岡山県"],["34","広島県"],["35","山口県"],["36","徳島県"],
+["37","香川県"],["38","愛媛県"],["39","高知県"],["40","福岡県"],
+["41","佐賀県"],["42","長崎県"],["43","熊本県"],["44","大分県"],
+["45","宮崎県"],["46","鹿児島県"],["47","沖縄県"]
+];
+
+const REGIONS={
+ "北海道地方":["北海道"],
+ "東北地方":["青森県","岩手県","宮城県","秋田県","山形県","福島県"],
+ "関東地方":["茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県"],
+ "中部地方":["新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県"],
+ "近畿地方":["三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県"],
+ "中国地方":["鳥取県","島根県","岡山県","広島県","山口県"],
+ "四国地方":["徳島県","香川県","愛媛県","高知県"],
+ "九州・沖縄地方":["福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"]
+};
+
+const FALLBACK=[
+{name:"東京大学",type:"大学",area:"東京都",owner:"国立"},
+{name:"京都大学",type:"大学",area:"京都府",owner:"国立"},
+{name:"大阪大学",type:"大学",area:"大阪府",owner:"国立"},
+{name:"東北大学",type:"大学",area:"宮城県",owner:"国立"},
+{name:"北海道大学",type:"大学",area:"北海道",owner:"国立"},
+{name:"名古屋大学",type:"大学",area:"愛知県",owner:"国立"},
+{name:"九州大学",type:"大学",area:"福岡県",owner:"国立"},
+{name:"広島大学",type:"大学",area:"広島県",owner:"国立"},
+{name:"岡山大学",type:"大学",area:"岡山県",owner:"国立"},
+{name:"神戸大学",type:"大学",area:"兵庫県",owner:"国立"},
+{name:"筑波大学",type:"大学",area:"茨城県",owner:"国立"},
+{name:"早稲田大学",type:"大学",area:"東京都",owner:"私立"},
+{name:"慶應義塾大学",type:"大学",area:"東京都",owner:"私立"},
+{name:"同志社大学",type:"大学",area:"京都府",owner:"私立"},
+{name:"立命館大学",type:"大学",area:"京都府",owner:"私立"},
+{name:"広島大学附属高等学校",type:"高校",area:"広島県",owner:"国立"},
+{name:"広島学院高等学校",type:"高校",area:"広島県",owner:"私立"},
+{name:"広島女学院高等学校",type:"高校",area:"広島県",owner:"私立"},
+{name:"広島県立広島高等学校",type:"高校",area:"広島県",owner:"公立"},
+{name:"広島県立基町高等学校",type:"高校",area:"広島県",owner:"公立"},
+{name:"広島県立舟入高等学校",type:"高校",area:"広島県",owner:"公立"},
+{name:"岡山県立岡山朝日高等学校",type:"高校",area:"岡山県",owner:"公立"},
+{name:"岡山白陵高等学校",type:"高校",area:"岡山県",owner:"私立"},
+{name:"灘高等学校",type:"高校",area:"兵庫県",owner:"私立"},
+{name:"甲陽学院高等学校",type:"高校",area:"兵庫県",owner:"私立"},
+{name:"開成高等学校",type:"高校",area:"東京都",owner:"私立"},
+{name:"東京都立日比谷高等学校",type:"高校",area:"東京都",owner:"公立"},
+{name:"筑波大学附属高等学校",type:"高校",area:"東京都",owner:"国立"},
+{name:"慶應義塾高等学校",type:"高校",area:"神奈川県",owner:"私立"},
+{name:"神奈川県立横浜翠嵐高等学校",type:"高校",area:"神奈川県",owner:"公立"},
+{name:"愛知県立旭丘高等学校",type:"高校",area:"愛知県",owner:"公立"},
+{name:"東海高等学校",type:"高校",area:"愛知県",owner:"私立"},
+{name:"大阪府立北野高等学校",type:"高校",area:"大阪府",owner:"公立"},
+{name:"ラ・サール高等学校",type:"高校",area:"鹿児島県",owner:"私立"}
+].map((s,i)=>({...s,id:"fallback_"+i,address:""}));
+
+const NAME_KEYWORDS=[
+"附属","学院","学園","女子","工業","商業","国際","教育",
+"医科","歯科","薬科","芸術","体育","総合","県立","市立",
+"府立","都立","高等","中央","外国語","経済","情報",
+"農業","水産","科学","未来","創造","人間","福祉",
+"看護","医療","文化","技術","生命","環境","理工",
+"法政","経営","政策","産業","地域","デザイン"
+];
+
+/* =====================================
+   GLOBAL STATE
+===================================== */
+
+let schools=[];
+let databaseVersion="未取得";
+let databaseMode="未取得";
+
+let mode="";
+let allCandidates=[];
+let history=[];
+let questions=[];
+let currentQuestion=null;
+let gameEnded=false;
+
+const $=id=>document.getElementById(id);
+const MAX_QUESTIONS=45;
+
+/* =====================================
+   UI
+===================================== */
+
+function showPanel(name){
+ ["home","loading","game","result"].forEach(id=>{
+  $(id).classList.add("hidden");
+ });
+ $(name).classList.remove("hidden");
+}
+
+function escapeHTML(str){
+ return String(str??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function setLoading(text,percent){
+ $("loadingText").innerHTML='<span class="spinner"></span>'+escapeHTML(text);
+ $("loadingBar").style.width=percent+"%";
+}
+
+/* =====================================
+   CACHE
+===================================== */
+
+function getCache(){
+ try{
+  const raw=localStorage.getItem(CACHE_KEY);
+  if(!raw)return null;
+  const data=JSON.parse(raw);
+  if(!data.time||Date.now()-data.time>CACHE_TIME)return null;
+  if(!Array.isArray(data.schools)||!data.schools.length)return null;
+  return data;
+ }catch(e){
+  return null;
+ }
+}
+
+function saveCache(){
+ try{
+  localStorage.setItem(CACHE_KEY,JSON.stringify({
+   time:Date.now(),
+   version:databaseVersion,
+   schools
+  }));
+ }catch(e){
+  console.warn("Cache unavailable",e);
+ }
+}
+
+/* =====================================
+   DATA
+===================================== */
+
+function normalizeSchool(item,prefecture,type){
+ const ownerMap={"1":"国立","2":"公立","3":"私立"};
+ const owner=ownerMap[String(item.establishment)];
+ if(!owner||!item.name)return null;
+
+ return {
+  id:item.code,
+  name:String(item.name).trim(),
+  type,
+  area:prefecture,
+  owner,
+  address:item.address||""
+ };
+}
+
+async function fetchJSON(url){
+ const response=await fetch(url,{
+  method:"GET",
+  headers:{Accept:"application/json"},
+  cache:"no-cache"
+ });
+
+ if(response.status===404)return {items:[],data_version:""};
+ if(!response.ok)throw new Error("HTTP "+response.status);
+ return await response.json();
+}
+
+async function downloadNationalDatabase(){
+ const tasks=[];
+
+ PREFECTURES.forEach(([code,prefecture])=>{
+  tasks.push({code,prefecture,kind:"D1",type:"高校"});
+  tasks.push({code,prefecture,kind:"F1",type:"大学"});
+ });
+
+ const output=[];
+ let completed=0;
+ let version="";
+ let failed=0;
+
+ for(let i=0;i<tasks.length;i+=5){
+  const batch=tasks.slice(i,i+5);
+
+  const results=await Promise.allSettled(batch.map(async task=>{
+   const url=API+"/pref/"+task.code+"/"+task.kind+".json";
+   const data=await fetchJSON(url);
+   const items=Array.isArray(data.items)?data.items:[];
+   const converted=items
+    .filter(item=>!item.abolished)
+    .map(item=>normalizeSchool(item,task.prefecture,task.type))
+    .filter(Boolean);
+
+   return {schools:converted,version:data.data_version||""};
+  }));
+
+  results.forEach(result=>{
+   completed++;
+   if(result.status==="fulfilled"){
+    output.push(...result.value.schools);
+    if(result.value.version)version=result.value.version;
+   }else{
+    failed++;
+   }
+  });
+ }
+
+ const unique=new Map();
+ output.forEach(s=>unique.set(s.id,s));
+ const result=[...unique.values()];
+
+ if(!result.length)throw new Error("学校データを取得できませんでした");
+
+ databaseVersion=version||"不明";
+ return result;
+}
+
+/* =====================================
+   INITIALIZATION (Background Loading)
+===================================== */
+
+async function loadDatabase(){
+ // 1. まずキャッシュがあれば即座に読み込んでホーム画面を表示
+ const cached=getCache();
+ if(cached){
+  schools=cached.schools;
+  databaseVersion=cached.version||"不明";
+  databaseMode="保存済みデータ";
+  updateDatabaseStatus();
+  showPanel("home");
+
+  // 裏でこっそり最新データをチェック・更新する
+  backgroundUpdate();
+  return;
+ }
+
+ // 2. キャッシュがない場合はフォールバック（内蔵データ）で即座に起動し、裏で全国データを取得
+ schools=FALLBACK;
+ databaseMode="内蔵サンプル（読み込み中...）";
+ databaseVersion="取得中";
+ updateDatabaseStatus();
+ showPanel("home");
+
+ backgroundUpdate();
+}
+
+async function backgroundUpdate(){
+ try{
+  const freshSchools=await downloadNationalDatabase();
+  if(freshSchools && freshSchools.length > 0){
+   schools=freshSchools;
+   databaseMode="オンライン取得（最新）";
+   saveCache();
+   updateDatabaseStatus();
+  }
+}catch(e){
+  console.warn("Background update failed, keeping current data", e);
+  if(databaseMode.includes("読み込み中")){
+   databaseMode="内蔵サンプル";
+   databaseVersion="内蔵サンプル";
+   updateDatabaseStatus();
+  }
+ }
+}
+
+function updateDatabaseStatus(){
+ const universities=schools.filter(s=>s.type==="大学").length;
+ const highschools=schools.filter(s=>s.type==="高校").length;
+
+ $("databaseStatus").innerHTML=
+  "<b>DATABASE ONLINE</b><br>"+
+  "大学："+universities.toLocaleString()+"校<br>"+
+  "高校："+highschools.toLocaleString()+"校<br>"+
+  "合計："+schools.length.toLocaleString()+"校<br>"+
+  "データ基準日："+escapeHTML(databaseVersion)+"<br>"+
+  "状態："+escapeHTML(databaseMode);
+
+ $("universityButton").disabled=universities===0;
+ $("highschoolButton").disabled=highschools===0;
+}
+
+async function reloadDatabase(){
+ try{localStorage.removeItem(CACHE_KEY)}catch(e){}
+ showPanel("loading");
+ setLoding("全国データを再取得しています...", 10);
+ try{
+  schools=await downloadNationalDatabase();
+  databaseMode="オンライン取得";
+  saveCache();
+  updateDatabaseStatus();
+  showPanel("home");
+ }catch(e){
+  alert("データの再取得に失敗しました。");
+  showPanel("home");
+ }
+}
+
+function setLoding(text,percent){
+ $("loadingText").innerHTML='<span class="spinner"></span>'+escapeHTML(text);
+ $("loadingBar").style.width=percent+"%";
+}
+
+/* =====================================
+   QUESTION GENERATOR
+===================================== */
+
+function makeQuestions(list){
+ const result=[];
+ const add=(id,text,test,category)=>{
+  result.push({id,text,test,category});
+ };
+
+ Object.entries(REGIONS).forEach(([name,prefs])=>{
+  add("region_"+name,
+   "その学校は"+name+"にありますか？",
+   s=>prefs.includes(s.area),"地域");
+ });
+
+ [...new Set(list.map(s=>s.area))].forEach(area=>{
+  add("area_"+area,
+   "その学校は"+area+"にありますか？",
+   s=>s.area===area,"都道府県");
+ });
+
+ const cities=new Set();
+ list.forEach(s=>{
+  if(!s.address)return;
+  const match=s.address.match(/(?:都|道|府|県)([^市区町村]+[市区町村])/);
+  if(match&&match[1]){
+   cities.add(match[1]);
+  }
+ });
+
+ cities.forEach(city=>{
+  add("city_"+city,
+   "その学校は「"+city+"」にありますか？",
+   s=>s.address&&s.address.includes(city),"市区町村");
+ });
+
+ ["国立","公立","私立"].forEach(owner=>{
+  add("owner_"+owner,
+   "その学校は"+owner+"ですか？",
+   s=>s.owner===owner,"設置区分");
+ });
+
+ NAME_KEYWORDS.forEach(word=>{
+  add("word_"+word,
+   "学校名に「"+word+"」という文字が含まれていますか？",
+   s=>s.name.includes(word),"学校名");
+ });
+
+ const endings=["大学","高等学校","学院","学園","専門学校","高校"];
+ endings.forEach(word=>{
+  if(list.some(s=>s.name.endsWith(word))){
+   add("ending_"+word,
+    "学校名の最後は「"+word+"」ですか？",
+    s=>s.name.endsWith(word),"学校名");
+  }
+ });
+
+ add("name_len_long",
+  "学校名の文字数が6文字以上ですか？",
+  s=>s.name.length>=6,"学校名");
+
+ add("name_len_short",
+  "学校名の文字数が4文字以下ですか？",
+  s=>s.name.length<=4,"学校名");
+
+ return result;
+}
+
+/* =====================================
+   PROBABILITY MODEL
+===================================== */
+
+function likelihood(answer,actual){
+ if(answer==="unknown")return 0.5;
+ if(answer==="maybe")return actual?0.65:0.35;
+ if(answer==="yes")return actual?0.95:0.05;
+ if(answer==="no")return actual?0.05:0.95;
+ return 0.5;
+}
+
+function getLogScore(s){
+ let score=0;
+
+ history.forEach(h=>{
+  const actual=h.test(s);
+  score+=Math.log(Math.max(0.000001,likelihood(h.answer,actual)));
+ });
+
+ return score;
+}
+
+function getRanking(){
+ const scored=allCandidates.map(s=>({
+  school:s,
+  logScore:getLogScore(s)
+ }));
+
+ if(!scored.length)return [];
+
+ const maxLog=Math.max(...scored.map(x=>x.logScore));
+ const weights=scored.map(x=>Math.exp(x.logScore-maxLog));
+ const total=weights.reduce((a,b)=>a+b,0);
+
+ return scored.map((item,i)=>({
+  ...item,
+  score:total?weights[i]/total*100:0
+ })).sort((a,b)=>b.score-a.score);
+}
+
+/* =====================================
+   QUESTION SELECTION
+===================================== */
+
+function entropy(probabilities){
+ return probabilities.reduce((sum,p)=>{
+  if(p<=0)return sum;
+  return sum-p*Math.log2(p);
+ },0);
+}
+
+function chooseQuestion(){
+ const ranking=getRanking();
+ if(ranking.length<=1)return null;
+
+ const asked=new Set(history.map(h=>h.id));
+ const available=questions.filter(q=>!asked.has(q.id));
+
+ if(!available.length)return null;
+
+ const total=ranking.reduce((sum,x)=>sum+x.score,0)||1;
+ const probabilities=ranking.map(x=>x.score/total);
+ const currentEntropy=entropy(probabilities);
+
+ let best=null;
+ let bestGain=-Infinity;
+
+ available.forEach(q=>{
+  let yesWeight=0;
+  let noWeight=0;
+
+  ranking.forEach((item,i)=>{
+   if(q.test(item.school))yesWeight+=probabilities[i];
+   else noWeight+=probabilities[i];
+  });
+
+  if(yesWeight<0.0001||noWeight<0.0001)return;
+
+  const yesPosterior=[];
+  const noPosterior=[];
+
+  ranking.forEach((item,i)=>{
+   const match=q.test(item.school);
+   const yesLikelihood=match?0.95:0.05;
+   const noLikelihood=match?0.05:0.95;
+
+   yesPosterior.push(probabilities[i]*yesLikelihood);
+   noPosterior.push(probabilities[i]*noLikelihood);
+  });
+
+  const yesTotal=yesPosterior.reduce((a,b)=>a+b,0);
+  const noTotal=noPosterior.reduce((a,b)=>a+b,0);
+
+  const yesNormalized=yesPosterior.map(x=>x/yesTotal);
+  const noNormalized=noPosterior.map(x=>x/noTotal);
+
+  const expectedEntropy=
+   yesTotal*entropy(yesNormalized)+
+   noTotal*entropy(noNormalized);
+
+  const gain=currentEntropy-expectedEntropy;
+
+  if(gain>bestGain){
+   bestGain=gain;
+   best=q;
+  }
+ });
+
+ return best;
+}
+
+/* =====================================
+   GAME
+===================================== */
+
+function begin(type){
+ mode=type;
+ allCandidates=schools.filter(s=>s.type===type);
+ history=[];
+ gameEnded=false;
+ currentQuestion=null;
+ questions=makeQuestions(allCandidates);
+
+ if(!allCandidates.length){
+  alert("この種類の学校データがありません。");
+  return;
+ }
+
+ $("mode").textContent=type==="大学"?"UNIVERSITY MODE":"HIGH SCHOOL MODE";
+
+ showPanel("game");
+ nextQuestion();
+}
+
+function nextQuestion(){
+ if(gameEnded)return;
+
+ const ranking=getRanking();
+ $("remaining").textContent="候補 "+ranking.length.toLocaleString()+"校";
+ $("qcount").textContent="QUESTION "+String(history.length+1).padStart(2,"0");
+ $("bar").style.width=Math.min(100,history.length/MAX_QUESTIONS*100)+"%";
+
+ if(ranking.length<=1||history.length>=MAX_QUESTIONS){
+  finishGame();
+  return;
+ }
+
+ const q=chooseQuestion();
+
+ if(!q){
+  finishGame();
+  return;
+ }
+
+ currentQuestion=q;
+ $("question").textContent=q.text;
+}
+
+function respond(answer){
+ if(gameEnded||!currentQuestion)return;
+
+ history.push({
+  id:currentQuestion.id,
+  test:currentQuestion.test,
+  text:currentQuestion.text,
+  answer
+ });
+
+ nextQuestion();
+}
+
+function undo(){
+ if(!history.length)return;
+
+ history.pop();
+ gameEnded=false;
+ currentQuestion=null;
+ showPanel("game");
+ nextQuestion();
+}
+
+/* =====================================
+   RESULT
+===================================== */
+
+function getEvidence(s){
+ const matches=[];
+ const differences=[];
+
+ history.forEach(h=>{
+  if(h.answer==="unknown")return;
+
+  const actual=h.test(s);
+  const userExpected=h.answer==="yes"||
+   (h.answer==="maybe"&&actual);
+
+  if(h.answer==="maybe"){
+   if(actual)matches.push(h.text);
+  }else if((h.answer==="yes"&&actual)||(h.answer==="no"&&!actual)){
+   matches.push(h.text);
+  }else{
+   differences.push(h.text);
+  }
+ });
+
+ return {matches,differences};
+}
+
+function finishGame(){
+ if(gameEnded&&$("result").classList.contains("hidden")===false)return;
+
+ gameEnded=true;
+ currentQuestion=null;
+
+ const ranking=getRanking();
+ showPanel("result");
+
+ $("resultHeading").textContent="推理結果";
+ $("resultDescription").textContent=
+  history.length+"問の回答を分析しました。最も一致度の高い学校はこちらです。";
+
+ $("resultList").innerHTML="";
+
+ if(!ranking.length){
+  $("resultList").textContent="候補が見つかりませんでした。";
+  return;
+ }
+
+ const first=ranking[0];
+ const s=first.school;
+ const evidence=getEvidence(s);
+
+ const firstBox=document.createElement("div");
+ firstBox.className="result-first";
+
+ const label=document.createElement("div");
+ label.className="first-label";
+ label.textContent="★ MOST LIKELY / 第1位";
+
+ const name=document.createElement("div");
+ name.className="first-name";
+ name.textContent=s.name;
+
+ const info=document.createElement("div");
+ info.className="first-info";
+ info.textContent=s.area+" / "+s.owner+" / "+s.type;
+
+ const meter=document.createElement("div");
+ meter.className="match-meter";
+
+ const fill=document.createElement("div");
+ fill.className="match-fill";
+ fill.style.width=Math.max(0,Math.min(100,first.score))+"%";
+ meter.appendChild(fill);
+
+ const percent=document.createElement("div");
+ percent.className="match-label";
+ percent.textContent="相対一致度："+first.score.toFixed(1)+"%";
+
+ const address=document.createElement("div");
+ address.className="first-info";
+ address.style.marginTop="12px";
+ address.textContent=s.address||"所在地の詳細情報なし";
+
+ firstBox.append(label,name,info,meter,percent,address);
+ $("resultList").appendChild(firstBox);
+
+ const evidenceBox=document.createElement("div");
+ evidenceBox.className="note";
+ evidenceBox.innerHTML="<b>第1位の分析</b><br>";
+
+ if(evidence.matches.length){
+  evidenceBox.innerHTML+="<br><b>一致した回答</b><br>";
+  evidence.matches.slice(0,8).forEach(item=>{
+   const line=document.createElement("div");
+   line.textContent="✓ "+item;
+   evidenceBox.appendChild(line);
+  });
+ }
+
+ if(evidence.differences.length){
+  const title=document.createElement("div");
+  title.style.marginTop="12px";
+  title.innerHTML="<b>一致しなかった回答</b>";
+  evidenceBox.appendChild(title);
+
+  evidence.differences.slice(0,5).forEach(item=>{
+   const line=document.createElement("div");
+   line.textContent="・"+item;
+   evidenceBox.appendChild(line);
+  });
+ }
+
+ $("resultList").appendChild(evidenceBox);
+
+ const subTitle=document.createElement("h2");
+ subTitle.textContent="その他の候補";
+ subTitle.style.marginTop="28px";
+ $("resultList").appendChild(subTitle);
+
+ const max=Math.min(ranking.length,15);
+
+ for(let i=1;i<max;i++){
+  const item=ranking[i];
+  const school=item.school;
+
+  const div=document.createElement("div");
+  div.className="candidate";
+
+  const title=document.createElement("strong");
+  const rank=document.createElement("span");
+  rank.className="rank";
+  rank.textContent=i+1;
+  title.append(rank,document.createTextNode(school.name));
+
+  const details=document.createElement("small");
+  details.textContent=
+   school.area+" / "+school.owner+" / "+school.type;
+
+  const score=document.createElement("small");
+  score.textContent="相対一致度："+item.score.toFixed(1)+"%";
+
+  div.append(title,details,score);
+  $("resultList").appendChild(div);
+ }
+
+ const total=document.createElement("p");
+ total.className="muted";
+ total.textContent="分析対象："+ranking.length.toLocaleString()+"校";
+ $("resultList").appendChild(total);
+}
+
+/* =====================================
+   RESTART / HOME
+===================================== */
+
+function restart(){
+ begin(mode);
+}
+
+function showHome(){
+ gameEnded=true;
+ currentQuestion=null;
+ showPanel("home");
+}
+
+/* =====================================
+   START
+===================================== */
+
+loadDatabase();
+
+</script>
+</body>
+</html>
